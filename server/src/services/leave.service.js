@@ -91,4 +91,42 @@ async function cancelLeave({ requestId, requesterId }) {
   throw new ApiError(409, 'This leave request cannot be cancelled from its current status');
 }
 
-module.exports = { applyForLeave, cancelLeave };
+async function decideLeave({ requestId, deciderId, deciderRole, decision, comment }) {
+  const leaveRequest = await LeaveRequest.findById(requestId);
+  if (!leaveRequest) {
+    throw new ApiError(404, 'Leave request not found');
+  }
+
+  const isOwningManager = String(leaveRequest.manager) === String(deciderId);
+  if (!isOwningManager && deciderRole !== 'admin') {
+    throw new ApiError(403, 'You are not the manager for this employee');
+  }
+
+  if (leaveRequest.status !== 'Pending') {
+    throw new ApiError(409, 'Only a pending request can be approved or rejected');
+  }
+
+  if (decision === 'Rejected' && !comment) {
+    throw new ApiError(422, 'A comment is required when rejecting a request');
+  }
+
+  if (decision === 'Approved') {
+    const employee = await User.findById(leaveRequest.employee);
+    const remaining = employee.leaveBalances[leaveRequest.leaveType];
+    if (leaveRequest.days > remaining) {
+      throw new ApiError(422, `Insufficient ${leaveRequest.leaveType} balance: ${remaining} day(s) remaining`);
+    }
+    employee.leaveBalances[leaveRequest.leaveType] -= leaveRequest.days;
+    await employee.save();
+  }
+
+  leaveRequest.status = decision;
+  leaveRequest.managerComment = comment || null;
+  leaveRequest.decidedBy = deciderId;
+  leaveRequest.decidedAt = new Date();
+  await leaveRequest.save();
+
+  return leaveRequest;
+}
+
+module.exports = { applyForLeave, cancelLeave, decideLeave };
