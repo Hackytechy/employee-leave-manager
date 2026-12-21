@@ -156,3 +156,4 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 .code0/
+.DS_Store
