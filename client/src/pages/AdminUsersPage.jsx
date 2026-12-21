@@ -24,7 +24,7 @@ export default function AdminUsersPage() {
   const managers = users.filter((u) => u.role === 'manager' || u.role === 'admin');
 
   const managerName = (managerId) => {
-    const m = users.find((u) => u._id === managerId);
+    const m = users.find((u) => u.id === managerId);
     return m ? m.name : '—';
   };
 
@@ -35,7 +35,7 @@ export default function AdminUsersPage() {
   };
 
   const handleUpdate = async (payload) => {
-    await axiosClient.patch(`/users/${editingUser._id}`, payload);
+    await axiosClient.patch(`/users/${editingUser.id}`, payload);
     await loadUsers();
     setEditingUser(null);
   };
@@ -70,7 +70,7 @@ export default function AdminUsersPage() {
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u._id} className="animate-in">
+                  <tr key={u.id} className="animate-in">
                     <td>
                       <div className="employee-cell">
                         <Avatar name={u.name} size={28} />
@@ -104,7 +104,7 @@ export default function AdminUsersPage() {
           <UserForm
             mode="edit"
             initialValues={editingUser}
-            managers={managers.filter((m) => m._id !== editingUser._id)}
+            managers={managers.filter((m) => m.id !== editingUser.id)}
             onSubmit={handleUpdate}
             onCancel={() => setEditingUser(null)}
           />

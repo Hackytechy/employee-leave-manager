@@ -9,7 +9,13 @@ function validate(schema) {
     });
 
     if (!result.success) {
-      return next(new ApiError(400, 'Validation failed', result.error.flatten()));
+      // Drop the leading body/params/query segment so messages read as
+      // the field the client actually sent, e.g. "manager: Invalid id".
+      const details = result.error.issues.map((issue) => {
+        const field = issue.path.length > 1 ? issue.path.slice(1).join('.') : issue.path.join('.');
+        return `${field}: ${issue.message}`;
+      });
+      return next(new ApiError(400, 'Validation failed', details));
     }
 
     req.validated = result.data;

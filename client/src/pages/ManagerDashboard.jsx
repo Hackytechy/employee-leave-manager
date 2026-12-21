@@ -3,6 +3,7 @@ import axiosClient from '../api/axiosClient';
 import LeaveRequestTable from '../components/LeaveRequestTable';
 import Modal from '../components/Modal';
 import Spinner from '../components/Spinner';
+import { getErrorMessage } from '../utils/formatError';
 
 export default function ManagerDashboard() {
   const [tab, setTab] = useState('Pending');
@@ -100,7 +101,7 @@ function RejectModal({ request, onClose, onSubmit }) {
     try {
       await onSubmit(comment.trim());
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not reject this request.');
+      setError(getErrorMessage(err, 'Could not reject this request.'));
       setSubmitting(false);
     }
   };

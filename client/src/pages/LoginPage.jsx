@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Mascot } from '../components/Illustrations';
 import AppBackground from '../components/AppBackground';
 import Spinner from '../components/Spinner';
+import { getErrorMessage } from '../utils/formatError';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -23,7 +24,7 @@ export default function LoginPage() {
       else if (user.role === 'manager') navigate('/manager');
       else navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not log in. Please try again.');
+      setError(getErrorMessage(err, 'Could not log in. Please try again.'));
     } finally {
       setSubmitting(false);
     }

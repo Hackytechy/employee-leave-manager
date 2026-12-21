@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Spinner from './Spinner';
+import { getErrorMessage } from '../utils/formatError';
 
 export default function LeaveRequestForm({ onSubmit, onCancel }) {
   const [leaveType, setLeaveType] = useState('casual');
@@ -16,7 +17,7 @@ export default function LeaveRequestForm({ onSubmit, onCancel }) {
     try {
       await onSubmit({ leaveType, startDate, endDate, reason });
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setError(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

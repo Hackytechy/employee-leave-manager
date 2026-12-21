@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import Spinner from './Spinner';
+import { getErrorMessage } from '../utils/formatError';
 
 export default function UserForm({ mode, initialValues, managers, onSubmit, onCancel }) {
   const [name, setName] = useState(initialValues?.name || '');
   const [email, setEmail] = useState(initialValues?.email || '');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState(initialValues?.role || 'employee');
-  const [manager, setManager] = useState(initialValues?.manager?._id || initialValues?.manager || '');
+  const [manager, setManager] = useState(initialValues?.manager || '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -21,7 +22,7 @@ export default function UserForm({ mode, initialValues, managers, onSubmit, onCa
         await onSubmit({ role, manager: manager || null });
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setError(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -81,7 +82,7 @@ export default function UserForm({ mode, initialValues, managers, onSubmit, onCa
         <select id="manager" value={manager} onChange={(e) => setManager(e.target.value)}>
           <option value="">None</option>
           {managers.map((m) => (
-            <option key={m._id} value={m._id}>
+            <option key={m.id} value={m.id}>
               {m.name} ({m.role})
             </option>
           ))}
