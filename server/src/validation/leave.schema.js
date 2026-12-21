@@ -21,4 +21,24 @@ const cancelLeaveSchema = z.object({
   params: z.object({ id: objectId }),
 });
 
-module.exports = { applyLeaveSchema, myLeavesQuerySchema, cancelLeaveSchema };
+const teamQuerySchema = z.object({
+  query: z.object({
+    status: z.enum(['Pending', 'Approved', 'Rejected', 'Cancelled']).optional(),
+  }),
+});
+
+const decideLeaveSchema = z.object({
+  params: z.object({ id: objectId }),
+  body: z.object({
+    decision: z.enum(['Approved', 'Rejected']),
+    comment: z.string().min(1).optional(),
+  }),
+});
+
+module.exports = {
+  applyLeaveSchema,
+  myLeavesQuerySchema,
+  cancelLeaveSchema,
+  teamQuerySchema,
+  decideLeaveSchema,
+};
