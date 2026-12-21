@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth.routes');
+const leaveRoutes = require('./routes/leave.routes');
 const { errorMiddleware } = require('./middleware/error.middleware');
 
 function createApp() {
@@ -14,6 +15,7 @@ function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/leaves', leaveRoutes);
 
   app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Not found' });
