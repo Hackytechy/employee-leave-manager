@@ -8,6 +8,9 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "seed": "node src/seed/seed.js",
+    "create-admin": "node src/scripts/createUser.js admin",
+    "create-manager": "node src/scripts/createUser.js manager",
+    "create-employee": "node src/scripts/createUser.js employee",
     "test": "jest --runInBand"
   },
   "dependencies": {
